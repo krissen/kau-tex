@@ -57,23 +57,38 @@
   \def\sola@calltheme@patched{}%
 \fi
 
-% Profile typography. Adobe's fonts are used when present; otherwise fall
-% back to system Helvetica/Arial and finally to a plain sans.
+% Profile typography. Adobe's fonts are used when present. The files live in
+% a folder that Creative Cloud manages and may empty at any time, so the bold
+% and medium condensed cuts fall back to the condensed bold that macOS ships.
+% The sizes below are set for condensed type; a plain sans at the same size
+% looks oversized and is only the last resort.
 \RequirePackage{fontspec}
 \usefonttheme{professionalfonts}
 
 \newcommand\kauSola@adobepath{/Users/krisniem/Library/Application Support/Adobe/.User Owned Fonts/}
+\newcommand\kauSola@systemcondensed{Helvetica Neue Condensed Bold}
+% \kauSola@font{command}{Adobe file}{fallback code}
 \newcommand\kauSola@font[3]{%
   \IfFileExists{\kauSola@adobepath#2}{%
     \newfontfamily#1[Path={\kauSola@adobepath},UprightFont={#2}]{#2}%
   }{%
-    \newcommand#1{#3}%
+    \PackageWarningNoLine{beamerthemeSola}{Profile font '#2' not found;
+      \MessageBreak using a substitute}%
+    #3%
   }%
 }
-\kauSola@font{\kauLXXVII}{Helvetica Neue LT Com 77 Bold Condensed-13b6.otf}{\sffamily\bfseries}
-\kauSola@font{\kauLXVII}{Helvetica Neue LT Com 67 Medium Condensed-f3ce.otf}{\sffamily\mdseries}
-\kauSola@font{\kauLVII}{Helvetica Neue LT Com 57 Condensed-4b51.otf}{\sffamily\mdseries}
-\kauSola@font{\kauXLVII}{Helvetica Neue LT Com 47 Light Condensed-1db6.otf}{\sffamily\mdseries}
+% \kauSola@condensed{command}{last resort}
+\newcommand\kauSola@condensed[2]{%
+  \IfFontExistsTF{\kauSola@systemcondensed}{%
+    \newfontfamily#1[BoldFont={\kauSola@systemcondensed}]{\kauSola@systemcondensed}%
+  }{%
+    \newcommand#1{#2}%
+  }%
+}
+\kauSola@font{\kauLXXVII}{Helvetica Neue LT Com 77 Bold Condensed-13b6.otf}{\kauSola@condensed{\kauLXXVII}{\sffamily\bfseries}}
+\kauSola@font{\kauLXVII}{Helvetica Neue LT Com 67 Medium Condensed-f3ce.otf}{\kauSola@condensed{\kauLXVII}{\sffamily\mdseries}}
+\kauSola@font{\kauLVII}{Helvetica Neue LT Com 57 Condensed-4b51.otf}{\newcommand\kauLVII{\sffamily\mdseries}}
+\kauSola@font{\kauXLVII}{Helvetica Neue LT Com 47 Light Condensed-1db6.otf}{\newcommand\kauXLVII{\sffamily\mdseries}}
 
 \IfFontExistsTF{Helvetica Neue}{\setsansfont{Helvetica Neue}}{%
   \IfFontExistsTF{Arial}{\setsansfont{Arial}}{%
